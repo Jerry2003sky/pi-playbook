@@ -1,26 +1,16 @@
 {
-  "lastChangelogVersion": "1.6.1",
+  "lastChangelogVersion": "1.10.0",
   "theme": "dark-classic",
-  "defaultThinkingLevel": "high",
+  "shellPath": "/opt/homebrew/bin/bash",
+  "defaultThinkingLevel": "medium",
   "modelThinkingLevels": {
-    "akile-gpt/gpt-6-astra": "medium",
-    "zai-coding-cn/glm-5.3": "max",
-    "kimi-coding/k3": "max",
-    "kimi-coding/kimi-for-coding": "max",
-    "openai-codex/gpt-6.1-sol": "high",
-    "openai-codex/gpt-6-astra": "high",
-    "openai-codex/gpt-6-luna": "max",
-    "deepseek/deepseek-flash": "max",
-    "kimi-coding/k3-256k": "max"
+    "deepseek/deepseek-flash": "max"
   },
   "defaultTools": [
-    "find",
-    "grep",
     "read",
     "write",
     "edit",
     "bash",
-    "ls",
     "codemode",
     "tool_search"
   ],
@@ -28,16 +18,19 @@
     "npm:pi-web-access",
     "npm:pi-context-view",
     "npm:pi-cache-graph",
-    "npm:@ff-labs/pi-fff",
     "npm:pi-claude-code-ui",
-    "npm:@tintinweb/pi-subagents",
+    {
+      "source": "npm:@tintinweb/pi-subagents",
+      "skills": [
+        "-skills/workflow-authoring/SKILL.md"
+      ]
+    },
     "npm:pi-token-speed",
     "npm:pi-condense",
     "npm:pi-autoname",
     "npm:@juicesharp/rpiv-ask-user-question",
-    "git:github.com/DietrichGebert/ponytail",
     "npm:@narumitw/pi-btw",
-    "~/Workplace/pi-clm",
+    "git:github.com/lolipopshock/pi-clm",
     "npm:pi-quote-blocks"
   ],
   "tuiMode": "fullscreen",
@@ -46,19 +39,13 @@
     "openai-codex/gpt-6.2-sol",
     "openai-codex/gpt-6.2-astra",
     "kimi-coding/k3.1-pro",
-    "kimi-coding/k3",
-    "kimi-coding/k3-256k",
-    "kimi-coding/kimi-for-coding",
-    "xai/grok-4.7",
     "deepseek/deepseek-flash",
     "deepseek/deepseek-v4-pro",
-    "akile-gpt/gpt-6-astra",
-    "zenmux/claude-fable-5-1:google-vertex",
     "akile-claude/claude-fable-5-2",
     "google/gemini-4-neon",
     "google/gemini-4-carbon",
     "google/gemini-4-hydrogen",
-    "google/gemini-4-argon"
+    "openai-codex/gpt-6.3-astra"
   ],
   "tokenSpeed": {
     "display": "tps",
@@ -127,17 +114,18 @@
     "enabled": true
   },
   "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.2-astra",
+  "defaultModel": "gpt-6.3-astra",
   "steeringMode": "one-at-a-time",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:pi-claude-code-ui\",\"scope\":\"user\"}": "1.0.112",
+    "{\"source\":\"npm:pi-claude-code-ui\",\"scope\":\"user\"}": "1.0.115",
     "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.26.3",
-    "{\"source\":\"npm:pi-condense\",\"scope\":\"user\"}": "2.18.2",
-    "{\"source\":\"npm:pi-autoname\",\"scope\":\"user\"}": "0.7.5",
-    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.63.9",
-    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.8.4"
+    "{\"source\":\"npm:pi-condense\",\"scope\":\"user\"}": "2.19.0",
+    "{\"source\":\"npm:pi-autoname\",\"scope\":\"user\"}": "0.7.8",
+    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.67.0",
+    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0"
   },
   "groupToolCalls": false,
-  "terminalTheme": false
+  "terminalTheme": false,
+  "radiusIntroShown": true
 }

@@ -87,13 +87,7 @@ Require explicit user approval before running read, find, grep, ls, stat, du, ls
 
 # File and Content Search
 
-Prefer the built-in `find` for path searches and `grep` for content searches over shell commands. Both are FFF-backed (pi-fff override): pre-indexed, frecency-ranked, fuzzy, git-aware.
-
-When searching through bash, prefer `fd` for paths and `rg` for contents over `find`/`grep`:
-- Both silently skip hidden and ignored files by default (rg also skips binary contents). When results look unexpectedly empty, suspect this filtering before concluding the target is absent.
-- When unsure of flags, check `fd --help` / `rg --help`.
-
-Hidden paths such as `~/.pi` (pi's own configuration) are invisible to the built-in tools when the workspace sits outside a git repo — the FFF index skips hidden entries there. Search these through bash, rooted at the hidden directory itself.
+Use `rg` for content search and `fd` for file discovery.
 
 
 # Sub-agent Delegation

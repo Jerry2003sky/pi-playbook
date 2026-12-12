@@ -19,7 +19,8 @@
 | `fullscreenScrollbar` | `"auto"` | 全屏转录区滚动条。<br>· `"auto"`：滚动或鼠标悬停时临时出现<br>· `"always"`：常驻<br>· `"hidden"`：隐藏 |
 | `fullscreenCopyOnSelect` | `false` | 全屏模式下选中文字是否自动复制；pi 默认 `true`，本配置关闭 |
 | `editorPaddingX` | `1` | 输入框水平留白（0–3），设为 `1` 视觉边距最舒适 |
-| `lastChangelogVersion` | `"1.6.1"` | pi 自动记录的已读更新日志版本，无需手动维护 |
+| `lastChangelogVersion` | `"1.10.0"` | pi 自动记录的已读更新日志版本，无需手动维护 |
+| `radiusIntroShown` | `true` | pi 已播放过切换到 Radius 的启动动画 |
 | `extensionChangelogVersions` | `{…}` | pi 自动记录的各扩展包已读更新日志版本，扩展升级后下次全新启动时据此展示新条目，无需手动维护 |
 
 本机配置另含自动生成的设备标识 `deviceId`，不影响功能使用，脱敏副本已剔除。
@@ -37,7 +38,7 @@ pi 会自动从 `~/.pi/agent/skills/`、`~/.agents/skills/`、已装包和项目
 - `+<path>`：按精确路径强制包含；
 - `-<path>`：按精确路径强制排除。
 
-相对路径按各自的发现根目录解析：`~/.pi/agent/skills/` 的根是 `~/.pi/agent`，`~/.agents/skills/` 的根是 `~/.agents`。本机只写了一条 `-` 规则，精准排除 `~/.agents/skills/guizang-ppt-skill/SKILL.md`，其余技能照常加载。
+相对路径按各自的发现根目录解析：`~/.pi/agent/skills/` 的根是 `~/.pi/agent`，`~/.agents/skills/` 的根是 `~/.agents`。本机在顶层 `skills` 里只写了一条 `-` 规则，精准排除 `~/.agents/skills/guizang-ppt-skill/SKILL.md`。包内技能还可单独过滤，见 [packages](#packages)。
 
 `enableSkillCommands` 控制是否将技能命令暴露进交互式命令补全与列表（`/skill:<name>`）。默认值是 `true`，此处关掉以保持斜杠命令列表清爽；手动输入 `/skill:<name>` 仍然有效，技能本身也会正常进入技能清单并按需加载。
 
@@ -45,24 +46,16 @@ pi 会自动从 `~/.pi/agent/skills/`、`~/.agents/skills/`、已装包和项目
 
 ```json
 "defaultProvider": "openai-codex",
-"defaultModel": "gpt-6.2-astra",
-"defaultThinkingLevel": "high",
+"defaultModel": "gpt-6.3-astra",
+"defaultThinkingLevel": "medium",
 "modelThinkingLevels": {
-  "akile-gpt/gpt-6-astra": "medium",
-  "zai-coding-cn/glm-5.3": "max",
-  "kimi-coding/k3": "max",
-  "kimi-coding/kimi-for-coding": "max",
-  "openai-codex/gpt-6.1-sol": "high",
-  "openai-codex/gpt-6-astra": "high",
-  "openai-codex/gpt-6-luna": "max",
-  "deepseek/deepseek-flash": "max",
-  "kimi-coding/k3-256k": "max"
+  "deepseek/deepseek-flash": "max"
 }
 ```
 
-- `defaultProvider: openai-codex`、`defaultModel: gpt-6.2-astra`：未通过 `--model` 指定且不续接旧会话时，默认从 `openai-codex/gpt-6.2-astra` 启动。会话内用 `/model` 临时切模型，按 <kbd>Ctrl</kbd>+<kbd>S</kbd> 可设为默认；若启用了 `enabledModels`，默认模型须在清单内才会优先选中。
-- `defaultThinkingLevel`：`high`，全局兜底思考档位，仅作用于没有专属条目的模型。
-- `modelThinkingLevels`：按 `provider/modelId` 指定模型专属默认档位。新会话启动时的决策优先级为：**显式指定 > 模型专属条目 > `defaultThinkingLevel` > pi 内置默认 `medium`**。按当前配置：GPT-6.1 Sol 与 openai-codex 渠道的 GPT-6 Astra 起步为 `high`，akile-gpt 渠道的 GPT-6 Astra 为 `medium`，GLM-5.3、K3、K3-256K、kimi-for-coding 和 deepseek-flash 为 `max`；GPT-6.2 Sol、GPT-6.2 Astra、K3.1 Pro 等没有专属条目的模型则由 `defaultThinkingLevel` 定为 `high`。Luna 同样记了 `max`，虽不在当前切换清单里，仍供会话命名失败回退等场景引用。最终下发档位会受模型自身支持范围裁剪，映射规则见 [ref-models.md](ref-models.md)。
+- `defaultProvider: openai-codex`、`defaultModel: gpt-6.3-astra`：未通过 `--model` 指定且不续接旧会话时，默认从 `openai-codex/gpt-6.3-astra` 启动。会话内用 `/model` 临时切模型，按 <kbd>Ctrl</kbd>+<kbd>S</kbd> 可设为默认；若启用了 `enabledModels`，默认模型须在清单内才会优先选中。
+- `defaultThinkingLevel`：`medium`，全局兜底思考档位，仅作用于没有专属条目的模型。
+- `modelThinkingLevels`：按 `provider/modelId` 指定模型专属默认档位。新会话启动时的决策优先级为：**显式指定 > 模型专属条目 > `defaultThinkingLevel` > pi 内置默认 `medium`**。本机只为 `deepseek/deepseek-flash` 指定了 `max`，其余模型默认使用 `medium`。最终下发档位会受模型自身支持范围裁剪，映射规则见 [ref-models.md](ref-models.md)。
 - `/model` 切换模型时按同一优先级依次查找显式档位、模型专属条目和全局默认；三者皆无则沿用当前会话档位。续接旧会话时优先恢复会话记录里的档位。修改入口：`/settings` 中的 “Default thinking level per model” 可维护 `modelThinkingLevels`；`/thinking` 调整当前档位后按 <kbd>Ctrl</kbd>+<kbd>S</kbd> 可写回 `defaultThinkingLevel`。
 
 ## 自动压缩
@@ -86,39 +79,44 @@ agent 运行中途输入的引导消息（steering）会进入队列，待当前
 ## defaultTools
 
 ```json
-"defaultTools": ["find", "grep", "read", "write", "edit", "bash", "ls", "codemode", "tool_search"]
+"defaultTools": ["read", "write", "edit", "bash", "codemode", "tool_search"],
+"shellPath": "/opt/homebrew/bin/bash"
 ```
 
 定义启动时激活的工具集。直接列工具名会整体替换 pi 默认集（`read`、`bash`、`edit`、`write`）；写成 `+name` / `-name` 则是在默认集上增减。`codemode`、`tool_search` 这类内建扩展工具同样可按名启用。
 
-本机额外启用了 `find`、`grep`、`ls`、`codemode` 与 `tool_search`：
+本机额外启用了 `codemode` 与 `tool_search`：
 
 - `codemode`：在 QuickJS 沙箱内批量编排工具调用、过滤输出，并可调用分类与图像模型。脚本不能直接访问本地文件系统或网络，但能经由工具和模型 API 触达外部服务——沙箱本身不收窄被调用工具的既有权限。
 - `tool_search`：检索尚未向模型声明的延迟工具，并将命中项载入下一次请求的工具列表。
-- `find` / `grep` 必须在列：pi-fff 的 `override` 模式正是把这两个工具的底层实现换成了 FFF，全局 AGENTS.md 的搜索纪律也完全建立在这点之上，见 [07-全局指令.md](07-全局指令.md)。
+
+`shellPath` 指定 `bash` 工具使用的 shell。本机通过 `/opt/homebrew/bin/bash` 执行命令，用 `rg` 搜内容，用 `fd` 找文件。
 
 ## packages
 
-共 14 个包（12 个 npm 包、1 个 git 包、1 个本地路径），pi 启动时自动加载它们提供的扩展、技能与命令。各包详解按阶段分布在 [02](02-基础阶段.md)、[03](03-进阶阶段.md)、[04](04-高阶阶段.md)、[05](05-界面与观测.md)。第 15 个插件 `pi-claude-code-tui` 为本地扩展，安装时直接放进 `~/.pi/agent/extensions/`，不走此列表；本机目前未安装，源码保留在 `plugins/` 备用。
+共 12 个包（11 个 npm 包、1 个 Git 包），pi 启动时自动加载它们提供的扩展、技能与命令。各包详解按阶段分布在 [02](02-基础阶段.md)、[03](03-进阶阶段.md)、[04](04-高阶阶段.md)、[05](05-界面与观测.md)。另一个插件 `pi-claude-code-tui` 为本地扩展，安装时直接放进 `~/.pi/agent/extensions/`，不走此列表；本机目前未安装，源码保留在 `plugins/` 备用。
 
 ```jsonc
 "packages": [
   "npm:pi-web-access",              // 联网搜索与网页抓取
   "npm:pi-context-view",            // 上下文查看
   "npm:pi-cache-graph",             // 提示缓存可视化
-  "npm:@ff-labs/pi-fff",            // FFF 极速搜索（override 接管内置 find/grep）
   "npm:pi-claude-code-ui",          // Claude Code 风格 UI
-  "npm:@tintinweb/pi-subagents",    // 子代理管理
+  {
+    "source": "npm:@tintinweb/pi-subagents",  // 子代理管理
+    "skills": ["-skills/workflow-authoring/SKILL.md"]
+  },
   "npm:pi-token-speed",             // token 速度显示
   "npm:pi-condense",                // 上下文剪枝（settings.json 的 contextPrune 段）
   "npm:pi-autoname",                // 会话自动命名
   "npm:@juicesharp/rpiv-ask-user-question",  // 结构化提问工具
-  "git:github.com/DietrichGebert/ponytail",   // 精简改动的技能包
   "npm:@narumitw/pi-btw",                      // 旁路提问
-  "~/Workplace/pi-clm",                        // 模型自己编辑上下文（本地检出的源码）
+  "git:github.com/lolipopshock/pi-clm",        // 模型自己编辑上下文
   "npm:pi-quote-blocks"                        // 引用回复
 ]
 ```
+
+`pi-subagents` 的 `skills` 只排除包内的 `workflow-authoring` 技能，不影响子代理扩展。
 
 可通过 `pi install npm:<包名>@<版本>` 安装，或直接编辑 `packages` 数组后重启 pi。
 

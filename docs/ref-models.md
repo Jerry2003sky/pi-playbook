@@ -161,36 +161,32 @@
 
 ```jsonc
 "enabledModels": [
-  "openai-codex/gpt-6.2-sol",        // 500K 上下文，由 defaultThinkingLevel 定为 high
-  "openai-codex/gpt-6.2-astra",      // 默认模型，由 defaultThinkingLevel 定为 high
-  "kimi-coding/k3.1-pro",            // 百万上下文，由 defaultThinkingLevel 定为 high
-  "kimi-coding/k3",                  // Moonshot 编程订阅，百万上下文
-  "kimi-coding/k3-256k",             // 256K 长上下文版
-  "kimi-coding/kimi-for-coding",     // models.json 覆盖：K2.8 Preview，启动档位 max
-  "xai/grok-4.7",
-  "deepseek/deepseek-flash",         // 廉价档：pico、会话命名与剪枝摘要
+  "openai-codex/gpt-6.2-sol",
+  "openai-codex/gpt-6.2-astra",
+  "kimi-coding/k3.1-pro",
+  "deepseek/deepseek-flash",
   "deepseek/deepseek-v4-pro",
-  "akile-gpt/gpt-6-astra",           // GPT-6 Astra 备用渠道，启动档位 medium
-  "zenmux/claude-fable-5-1:google-vertex",  // Fable 5.1
-  "akile-claude/claude-fable-5-2",          // Fable 5.2 的低价渠道
+  "akile-claude/claude-fable-5-2",
   "google/gemini-4-neon",
   "google/gemini-4-carbon",
   "google/gemini-4-hydrogen",
-  "google/gemini-4-argon"
+  "openai-codex/gpt-6.3-astra"
 ]
 ```
 
 <kbd>Ctrl</kbd>+<kbd>P</kbd> 只在这份清单内循环，新会话启动时同样从中挑选模型：默认模型在列就选它，否则取清单第一项（`--model` 与续接会话除外）。条目语法同 `--models`，支持精确 id、模糊匹配、不区分大小写的 glob 及 `:<thinking>` 后缀；本配置统一写精确 id。`/model` 默认只展示清单内模型，按 Tab 可切到全部；运行 `/scoped-models` 可直接编辑并保存清单。
 
-当前默认模型为 `openai-codex/gpt-6.2-astra`，已列入清单，因此普通新会话均从它起步。主力模型会随新版本持续更替，没有固定的主次之分，以下只按来源与分工归类：
+当前默认模型为 `openai-codex/gpt-6.3-astra`，已列入清单，因此普通新会话均从它起步。主力模型会随新版本持续更替，没有固定的主次之分，以下只按来源与分工归类：
 
-- **GPT 系列**：`openai-codex/gpt-6.2-sol`、`openai-codex/gpt-6.2-astra`（均由 `defaultThinkingLevel` 定为 high），另留 `akile-gpt` 渠道的 GPT-6 Astra 作备用（启动档位 medium）
-- **Kimi（Moonshot 编程订阅）**：`k3.1-pro`（无专属档位，由 `defaultThinkingLevel` 定为 high），以及 `k3` / `k3-256k` / `kimi-for-coding`（`kimi-for-coding` 在本地覆盖为百万上下文）
-- **Gemini 系列**：`google/gemini-4-neon`、`google/gemini-4-carbon`、`google/gemini-4-hydrogen`、`google/gemini-4-argon`（均为百万上下文，由 `defaultThinkingLevel` 定为 high）
-- **廉价档**：`deepseek/deepseek-flash`（承担 pico 子代理、会话命名与剪枝摘要）
-- **其他备选**：Claude Fable 5.1（zenmux）、Claude Fable 5.2（akile）、`grok-4.7`、`deepseek-v4-pro`
+- **GPT 系列**：`openai-codex/gpt-6.2-sol`、`openai-codex/gpt-6.2-astra`、`openai-codex/gpt-6.3-astra`
+- **Kimi（Moonshot 编程订阅）**：`k3.1-pro`（百万上下文）
+- **Gemini 系列**：`google/gemini-4-neon`、`google/gemini-4-carbon`、`google/gemini-4-hydrogen`（均为百万上下文）
+- **廉价档**：`deepseek/deepseek-flash`（用于 pico 子代理和会话命名，也预设为剪枝摘要模型。当前未启用剪枝）
+- **其他备选**：Claude Fable 5.2（akile）、`deepseek-v4-pro`
 
-`openai-codex/gpt-6-luna` 不在当前 <kbd>Ctrl</kbd>+<kbd>P</kbd> 清单中，但仍保留在 `pi-autoname.json` 的 `fallbackModels` 和 `modelThinkingLevels` 里。`enabledModels` 只约束启动挑选与循环切换，并非禁止调用清单外模型的权限边界。
+只有 `deepseek/deepseek-flash` 单独设为 `max`，其余模型的默认思考档位为 `medium`。
+
+`openai-codex/gpt-6-luna` 不在当前 <kbd>Ctrl</kbd>+<kbd>P</kbd> 清单中，但仍保留在 `pi-autoname.json` 的 `fallbackModels` 里。`enabledModels` 只约束启动挑选与循环切换，并非禁止调用清单外模型的权限边界。
 
 ## 自定义供应商
 
