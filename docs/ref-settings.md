@@ -80,13 +80,15 @@ agent 运行中途输入的引导消息（steering）会进入队列，待当前
 ## defaultTools
 
 ```json
-"defaultTools": ["read", "write", "edit", "bash", "codemode", "tool_search"],
+"defaultTools": ["read", "write", "edit", "find", "grep", "bash", "codemode", "tool_search"],
 "shellPath": "/opt/homebrew/bin/bash"
 ```
 
 定义启动时激活的工具集。直接列工具名会整体替换 pi 默认集（`read`、`bash`、`edit`、`write`）；写成 `+name` / `-name` 则是在默认集上增减。`codemode`、`tool_search` 这类内建扩展工具同样可按名启用。
 
-本机额外启用了 `codemode` 与 `tool_search`：
+本机额外启用了 `find`、`grep`、`codemode` 与 `tool_search`：
+
+- `find`、`grep`：分别用于查找文件和搜索内容。本机由 [pi-fff](03-进阶阶段.md#ff-labspi-fff--搜索增强) 的 `override` 模式接管。
 
 - `codemode`：在 QuickJS 沙箱内批量编排工具调用、过滤输出，并可调用分类与图像模型。脚本不能直接访问本地文件系统或网络，但能经由工具和模型 API 触达外部服务——沙箱本身不收窄被调用工具的既有权限。
 - `tool_search`：检索尚未向模型声明的延迟工具，并将命中项载入下一次请求的工具列表。
@@ -95,13 +97,14 @@ agent 运行中途输入的引导消息（steering）会进入队列，待当前
 
 ## packages
 
-共 11 个包（10 个 npm 包、1 个 Git 包），pi 启动时自动加载它们提供的扩展、技能与命令。各包详解按阶段分布在 [02](02-基础阶段.md)、[03](03-进阶阶段.md)、[04](04-高阶阶段.md)、[05](05-界面与观测.md)。另一个插件 `pi-claude-code-tui` 为本地扩展，安装时直接放进 `~/.pi/agent/extensions/`，不走此列表；本机目前未安装，源码保留在 `plugins/` 备用。
+共 12 个包（11 个 npm 包、1 个 Git 包），pi 启动时自动加载它们提供的扩展、技能与命令。各包详解按阶段分布在 [02](02-基础阶段.md)、[03](03-进阶阶段.md)、[04](04-高阶阶段.md)、[05](05-界面与观测.md)。另一个插件 `pi-claude-code-tui` 为本地扩展，安装时直接放进 `~/.pi/agent/extensions/`，不走此列表；本机目前未安装，源码保留在 `plugins/` 备用。
 
 ```jsonc
 "packages": [
   "npm:pi-web-access",              // 联网搜索与网页抓取
   "npm:pi-context-view",            // 上下文查看
   "npm:pi-cache-graph",             // 提示缓存可视化
+  "npm:@ff-labs/pi-fff@nightly",    // 接管 find / grep 和 @ 文件补全
   "npm:pi-claude-code-ui",          // Claude Code 风格 UI
   {
     "source": "npm:@tintinweb/pi-subagents",  // 子代理管理

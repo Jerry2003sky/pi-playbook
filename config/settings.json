@@ -11,6 +11,8 @@
     "read",
     "write",
     "edit",
+    "find",
+    "grep",
     "bash",
     "codemode",
     "tool_search"
@@ -19,6 +21,7 @@
     "npm:pi-web-access",
     "npm:pi-context-view",
     "npm:pi-cache-graph",
+    "npm:@ff-labs/pi-fff@nightly",
     "npm:pi-claude-code-ui",
     {
       "source": "npm:@tintinweb/pi-subagents",
@@ -118,10 +121,10 @@
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:pi-claude-code-ui\",\"scope\":\"user\"}": "1.0.115",
-    "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.26.3",
+    "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.27.0",
     "{\"source\":\"npm:pi-condense\",\"scope\":\"user\"}": "2.19.0",
     "{\"source\":\"npm:pi-autoname\",\"scope\":\"user\"}": "0.7.8",
-    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.67.0",
+    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.67.1",
     "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0"
   },
   "groupToolCalls": false,

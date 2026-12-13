@@ -62,6 +62,7 @@ flowchart LR
 
 | 插件 | 作用 |
 |------|------|
+| [pi-fff](docs/03-进阶阶段.md#ff-labspi-fff--搜索增强) | 用 Rust 引擎接管 find / grep，按访问频率与最近访问时间排序 |
 | [pi-context-view](docs/03-进阶阶段.md#pi-context-view--上下文观察) | 分类展示上下文占用，列出最近一次请求注入的隐藏内容 |
 | [pi-cache-graph](docs/03-进阶阶段.md#pi-cache-graph--缓存观测) | 绘制提示缓存命中率曲线，查看逐条消息的 token 明细 |
 | [pi-btw](docs/03-进阶阶段.md#narumitwpi-btw--旁路提问) | 在临时旁路线程中带着当前上下文插问，问答默认不入主会话 |
@@ -93,7 +94,7 @@ flowchart LR
 |------|------|
 | [01 理念与路线](docs/01-理念与路线.md) | 三个缺口、三条理念、阶段划分、整体架构 |
 | [02 基础阶段](docs/02-基础阶段.md) | 前置安装与登录；联网能力、会话命名 |
-| [03 进阶阶段](docs/03-进阶阶段.md) | 上下文观察、缓存观测、旁路提问、引用回复 |
+| [03 进阶阶段](docs/03-进阶阶段.md) | 搜索增强、上下文观察、缓存观测、旁路提问、引用回复 |
 | [04 高阶阶段](docs/04-高阶阶段.md) | 子代理系统、上下文剪枝、上下文自管理与整体架构 |
 | [05 界面与观测](docs/05-界面与观测.md) | 工具渲染、启动页头、本地配色主题、速度仪表、快捷键 |
 | [06 pico 子代理](docs/06-pico子代理.md) | 自建执行代理的 frontmatter 与 system prompt 设计 |
@@ -130,7 +131,7 @@ pi 本体配置的逐块注释，调优时按需查阅。
 - `config/` 是本机配置的脱敏副本，文档里的“我的配置”与对应文件保持一致。
 - 内容按本机 pi **1.10.0** 及已安装插件核对。
 - 家目录统一写成 `~`；需要凭证的地方用环境变量名占位，按自身环境设置。`settings.json` 的设备标识 `deviceId` 不入库，其余收录配置与本机一致（`pi-claude-code-tui.json` 除外：本机暂未安装该插件，副本留作备用）。
-- 各插件小节的商店链接旁标注本机已装版本号；`settings.json` 的 `packages` 保持本机的无版本写法。
+- 各插件小节的商店链接旁标注本机已装版本号；`settings.json` 的 `packages` 与本机一致，pi-fff 保留 `@nightly` 标签。
 - 参数表分“常用参数”与折叠的“其余参数”，未列出的参数取插件默认值。
 
 </details>
@@ -152,6 +153,7 @@ pi-playbook/
 │   ├── keybindings.json         #   快捷键绑定（见 05）
 │   ├── web-search.json          #   pi-web-access 配置（见 02）
 │   ├── pi-autoname.json         #   pi-autoname 配置（见 02）
+│   ├── pi-fff.json              #   pi-fff 配置（见 03）
 │   ├── pi-btw.json              #   pi-btw 配置（见 03）
 │   ├── subagents.json           #   pi-subagents 配置（见 04）
 │   ├── pi-clm/settings.json     #   pi-clm 全局默认配置（见 04）
@@ -167,4 +169,4 @@ pi-playbook/
 
 ## 致谢
 
-全套配置共涉及 12 个插件：其中 11 个来自社区开发者，仓库与商店链接均附在各阶段文档对应小节开头；`pi-claude-code-tui` 为基于上游改造的本地定制版，完整源码收录在 [`plugins/pi-claude-code-tui/`](plugins/pi-claude-code-tui/)。
+全套配置共涉及 13 个插件：其中 12 个来自社区开发者，仓库与商店链接均附在各阶段文档对应小节开头；`pi-claude-code-tui` 为基于上游改造的本地定制版，完整源码收录在 [`plugins/pi-claude-code-tui/`](plugins/pi-claude-code-tui/)。

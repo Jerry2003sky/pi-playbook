@@ -87,7 +87,8 @@ Require explicit user approval before running read, find, grep, ls, stat, du, ls
 
 # File and Content Search
 
-Use `rg` for content search and `fd` for file discovery.
+- Prefer the `grep` and `find` tools over Bash for content search and file discovery.
+- When using Bash, use `rg` for content search and `fd` for file discovery.
 
 
 # Sub-agent Delegation
