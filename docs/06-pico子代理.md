@@ -11,10 +11,10 @@ flowchart TB
     A(["主模型拿到任务"])
     A -- 几次工具调用就能做完 --> Self("主模型自己做")
     A -- 量大、范围明确 --> T("写自包含任务书<br/><small>可附 slug</small>")
-    T --> P("pico 执行<br/><small>看不到主会话历史，只按任务书干活</small>")
-    P -- 结果较短 --> R1("直接回结论<br/><small>file:line · 假设 · 未完成项</small>")
+    T --> P("pico 执行<br/><small>默认不继承主会话历史与项目指令</small>")
+    P -- 结果较短 --> R1("直接回结论<br/><small>file:line · 检查结果 · 假设与局限</small>")
     P -- 给了 slug，或超过约 50 行 --> D[("报告写盘<br/><small>reports/时间戳-slug.md</small>")]
-    D --> R2("只回 3–5 行结论<br/><small>+ 文件路径 + 章节列表</small>")
+    D --> R2("只回自包含摘要<br/><small>核心结论 · 引用 · 报告路径</small>")
     R1 --> M(["主模型上下文只进摘要"])
     R2 --> M
 
@@ -35,12 +35,11 @@ flowchart TB
 
 ```yaml
 ---
-description: Runs substantial, well-scoped tasks on a cheaper model and returns a concise summary, keeping raw output out of the parent's context. Good fits — repo-wide recon, independent implementation slices of a larger change, test authoring, long test/build runs, multi-source web research. Each call costs a minute or more (cold start, thinking, re-reading files), so the parent handles anything it can finish in a few tool calls itself — lookups, short Q&A, small edits and fixes. Give it a self-contained prompt; it sees nothing else.
+description: Handles focused research, codebase exploration, independent implementation, test authoring, and long builds or test runs on a cheaper model, returning concise findings.
 display_name: Pico
 model: deepseek/deepseek-flash
 thinking: max
 prompt_mode: replace
-inherit_context: false
 extensions: [pi-web-access]
 skills: true
 tools: ls, bash, read, edit, write
@@ -54,12 +53,11 @@ tools: ls, bash, read, edit, write
 | `model` | `deepseek/deepseek-flash` | DeepSeek 执行档模型，接入与思考档位见 [ref-models.md](ref-models.md)；更换模型时，确认 pi 能识别该模型且对应供应商的凭证可用。本机 `scopeModels: false`，无需把它加入 `enabledModels` |
 | `thinking` | `max` | 思考档位直接影响子代理耗时；此前设为 `high`，现已调至 `max` |
 | `prompt_mode` | `replace` | 以正文整体替换默认 system prompt（`append` 则在父级提示后追加） |
-| `inherit_context` | `false` | 不复制主会话历史，保持上下文隔离并压低输入开销 |
 | `extensions` | 一个扩展 | 声明加载 `pi-web-access`（联网）；实际可用工具以子代理会话内的加载和激活结果为准 |
 | `skills` | `true` | 继承父代理技能 |
 | `tools` | 内置工具列表 | 五个基础工具（ls / bash / read / edit / write）；扩展工具另由 `extensions` 与 `ext:` 选择器控制，嵌套委托由 `allowed_subagents` 控制 |
 
-`description` 会原样出现在 `Agent` 工具的 `subagent_type` 说明里，是主模型决定要不要委托的第一依据。它点明了两件事：适合外包给 `pico` 的重活（仓库级调研、独立实现切片、写测试、长耗时测试与构建、多源联网调研），以及每次调用至少一分钟的固定冷启动成本，提醒主模型几步工具调用就能搞定的活自己做完。措辞与全局 AGENTS.md 的委托策略保持一致。
+`description` 会原样出现在 `Agent` 工具的 `subagent_type` 说明里，简要概括 `pico` 擅长的任务范围（定向调研、代码库摸底、独立实现、写测试、长耗时构建与测试）以及“用廉价模型执行、返回精简结论”的定位；至于何时委托、何时留给主会话，则统一写在全局 AGENTS.md 里。`inherit_context` 未在 frontmatter 中锁死，因此默认仍不继承父会话上下文（默认 `false`），同时允许在确有需要时由调用参数临时开启。
 
 核心设计落在两点上：
 
@@ -72,11 +70,11 @@ tools: ls, bash, read, edit, write
 
 正文（system prompt）拆成五段，每段盯紧一个实际问题：
 
-1. **自包含边界**：开篇申明任务所需的全部信息都在 prompt 里。子代理看不到主会话历史，既倒逼委托方写清任务书，也明确了子代理缺信息时的分寸——小细节自己查，缺关键决策或超出范围则直接说明并停手。
-2. **云盘排除区**：`prompt_mode: replace` 下的子代理读不到全局 AGENTS.md，因此把四个云盘排除路径在正文里重申一遍；任务若撞上这些路径，不触碰文件，直接上报冲突交由主会话处理。
-3. **执行纪律**：拿到任务立刻开工。通过 `bash` 用 `rg` 搜内容、用 `fd` 找文件；读文件只读相关区域，改代码尽量克制；严格守住任务范围，顺带发现的改进点写进报告，不越权改动。
-4. **返回契约**：最终消息先给直接结论，附关键 `file:line`，再交代假设、跳过的边界与遗留项。后台完成通知只带片段预览，主模型再用 `get_subagent_result` 拉取完整结果。
-5. **大报告写盘**：委托方只需在任务书中给一个 slug，子代理自行取时间戳拼出路径落盘；未给 slug 但输出超过约 50 行时，由子代理自行拟定短 slug。全文写入 `~/.pi/agent/reports/<时间戳>-<slug>.md`，最终回复只留 3–5 行核心结论、报告路径与一行章节目录。这是整套设计最省成本的一环：**大段原始材料留在磁盘，主会话上下文只进高密度摘要**。
+1. **自包含边界**：开篇申明 `pico` 独立完成指派任务，默认不继承父会话对话与项目指令；遇到阻塞或需要关键决策时立即停手，汇报已完成的工作、未决事项及原因。
+2. **云盘排除区**（`Excluded paths`）：`prompt_mode: replace` 下的子代理读不到全局 AGENTS.md，因此把四个云盘排除路径在正文里重申一遍；任务即便提到这些路径也不访问，直接上报冲突交由主会话处理。
+3. **执行纪律**（`Execution`）：定向搜索，通过 `bash` 用 `rg` 搜内容、用 `fd` 找文件，只读相关区域；小处不确定性据现有证据自行处理，不猜测用户意图、不扩范围；调研默认只读（内部报告与明确要求的交付物除外）；改代码保持最小改动并贴合周边风格，尽可能运行相关检查；未经明确指示不做破坏性或不可逆操作。
+4. **返回契约**（`Results`）：最终消息先给结论或结果，附关键 `file:line` 或来源、检查项与结果，以及重要假设和局限；有必需检查未能运行的要标明，省去流水账与原始日志（仅在解释失败时附上）。后台完成通知只带片段预览，主模型再用 `get_subagent_result` 拉取完整结果。
+5. **内部报告写盘**（`Internal reports`）：内部调研若指定了 report slug 或内容超过约 50 行，执行 `date +%Y%m%d-%H%M%S` 将全文写入 `~/.pi/agent/reports/<时间戳>-<slug>.md`（未给 slug 时自拟短 slug），并回传包含核心结论、支撑引用与报告路径的自包含摘要；写入失败则直接内联返回。用户明确要求的交付物按要求的格式与目标路径输出。这是整套设计最省成本的一环：**大段原始材料留在磁盘，主会话上下文只进高密度摘要**。
 
 ## 与主会话的配合
 

@@ -64,7 +64,6 @@ flowchart LR
 |------|------|
 | [pi-context-view](docs/03-进阶阶段.md#pi-context-view--上下文观察) | 分类展示上下文占用，列出最近一次请求注入的隐藏内容 |
 | [pi-cache-graph](docs/03-进阶阶段.md#pi-cache-graph--缓存观测) | 绘制提示缓存命中率曲线，查看逐条消息的 token 明细 |
-| [rpiv-ask-user-question](docs/03-进阶阶段.md#juicesharprpiv-ask-user-question--结构化提问) | 需求不明时弹出结构化问卷供点选，减少反复确认与盲猜 |
 | [pi-btw](docs/03-进阶阶段.md#narumitwpi-btw--旁路提问) | 在临时旁路线程中带着当前上下文插问，问答默认不入主会话 |
 | [pi-quote-blocks](docs/03-进阶阶段.md#pi-quote-blocks--引用回复) | 将选中的回复片段转为引用块，发送时展开为 Markdown 引用 |
 
@@ -94,7 +93,7 @@ flowchart LR
 |------|------|
 | [01 理念与路线](docs/01-理念与路线.md) | 三个缺口、三条理念、阶段划分、整体架构 |
 | [02 基础阶段](docs/02-基础阶段.md) | 前置安装与登录；联网能力、会话命名 |
-| [03 进阶阶段](docs/03-进阶阶段.md) | 上下文观察、缓存观测、结构化提问、旁路提问、引用回复 |
+| [03 进阶阶段](docs/03-进阶阶段.md) | 上下文观察、缓存观测、旁路提问、引用回复 |
 | [04 高阶阶段](docs/04-高阶阶段.md) | 子代理系统、上下文剪枝、上下文自管理与整体架构 |
 | [05 界面与观测](docs/05-界面与观测.md) | 工具渲染、启动页头、本地配色主题、速度仪表、快捷键 |
 | [06 pico 子代理](docs/06-pico子代理.md) | 自建执行代理的 frontmatter 与 system prompt 设计 |
@@ -168,4 +167,4 @@ pi-playbook/
 
 ## 致谢
 
-全套配置共涉及 13 个插件：其中 12 个来自社区开发者，仓库与商店链接均附在各阶段文档对应小节开头；`pi-claude-code-tui` 为基于上游改造的本地定制版，完整源码收录在 [`plugins/pi-claude-code-tui/`](plugins/pi-claude-code-tui/)。
+全套配置共涉及 12 个插件：其中 11 个来自社区开发者，仓库与商店链接均附在各阶段文档对应小节开头；`pi-claude-code-tui` 为基于上游改造的本地定制版，完整源码收录在 [`plugins/pi-claude-code-tui/`](plugins/pi-claude-code-tui/)。

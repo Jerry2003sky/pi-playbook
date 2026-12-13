@@ -47,15 +47,16 @@ pi 会自动从 `~/.pi/agent/skills/`、`~/.agents/skills/`、已装包和项目
 ```json
 "defaultProvider": "openai-codex",
 "defaultModel": "gpt-6.3-astra",
-"defaultThinkingLevel": "medium",
+"defaultThinkingLevel": "max",
 "modelThinkingLevels": {
-  "deepseek/deepseek-flash": "max"
+  "deepseek/deepseek-flash": "max",
+  "openai-codex/gpt-6.3-astra": "medium"
 }
 ```
 
 - `defaultProvider: openai-codex`、`defaultModel: gpt-6.3-astra`：未通过 `--model` 指定且不续接旧会话时，默认从 `openai-codex/gpt-6.3-astra` 启动。会话内用 `/model` 临时切模型，按 <kbd>Ctrl</kbd>+<kbd>S</kbd> 可设为默认；若启用了 `enabledModels`，默认模型须在清单内才会优先选中。
-- `defaultThinkingLevel`：`medium`，全局兜底思考档位，仅作用于没有专属条目的模型。
-- `modelThinkingLevels`：按 `provider/modelId` 指定模型专属默认档位。新会话启动时的决策优先级为：**显式指定 > 模型专属条目 > `defaultThinkingLevel` > pi 内置默认 `medium`**。本机只为 `deepseek/deepseek-flash` 指定了 `max`，其余模型默认使用 `medium`。最终下发档位会受模型自身支持范围裁剪，映射规则见 [ref-models.md](ref-models.md)。
+- `defaultThinkingLevel`：`max`，全局兜底思考档位，仅作用于没有专属条目的模型。
+- `modelThinkingLevels`：按 `provider/modelId` 指定模型专属默认档位。新会话启动时的决策优先级为：**显式指定 > 模型专属条目 > `defaultThinkingLevel` > pi 内置默认 `medium`**。本机为 `deepseek/deepseek-flash` 指定了 `max`，为 `openai-codex/gpt-6.3-astra` 指定了 `medium`，其余模型默认使用 `max`。最终下发档位会受模型自身支持范围裁剪，映射规则见 [ref-models.md](ref-models.md)。
 - `/model` 切换模型时按同一优先级依次查找显式档位、模型专属条目和全局默认；三者皆无则沿用当前会话档位。续接旧会话时优先恢复会话记录里的档位。修改入口：`/settings` 中的 “Default thinking level per model” 可维护 `modelThinkingLevels`；`/thinking` 调整当前档位后按 <kbd>Ctrl</kbd>+<kbd>S</kbd> 可写回 `defaultThinkingLevel`。
 
 ## 自动压缩
@@ -94,7 +95,7 @@ agent 运行中途输入的引导消息（steering）会进入队列，待当前
 
 ## packages
 
-共 12 个包（11 个 npm 包、1 个 Git 包），pi 启动时自动加载它们提供的扩展、技能与命令。各包详解按阶段分布在 [02](02-基础阶段.md)、[03](03-进阶阶段.md)、[04](04-高阶阶段.md)、[05](05-界面与观测.md)。另一个插件 `pi-claude-code-tui` 为本地扩展，安装时直接放进 `~/.pi/agent/extensions/`，不走此列表；本机目前未安装，源码保留在 `plugins/` 备用。
+共 11 个包（10 个 npm 包、1 个 Git 包），pi 启动时自动加载它们提供的扩展、技能与命令。各包详解按阶段分布在 [02](02-基础阶段.md)、[03](03-进阶阶段.md)、[04](04-高阶阶段.md)、[05](05-界面与观测.md)。另一个插件 `pi-claude-code-tui` 为本地扩展，安装时直接放进 `~/.pi/agent/extensions/`，不走此列表；本机目前未安装，源码保留在 `plugins/` 备用。
 
 ```jsonc
 "packages": [
@@ -109,7 +110,6 @@ agent 运行中途输入的引导消息（steering）会进入队列，待当前
   "npm:pi-token-speed",             // token 速度显示
   "npm:pi-condense",                // 上下文剪枝（settings.json 的 contextPrune 段）
   "npm:pi-autoname",                // 会话自动命名
-  "npm:@juicesharp/rpiv-ask-user-question",  // 结构化提问工具
   "npm:@narumitw/pi-btw",                      // 旁路提问
   "git:github.com/lolipopshock/pi-clm",        // 模型自己编辑上下文
   "npm:pi-quote-blocks"                        // 引用回复

@@ -92,30 +92,19 @@ Use `rg` for content search and `fd` for file discovery.
 
 # Sub-agent Delegation
 
-You can delegate to the `pico` sub-agent via the Agent tool (`subagent_type: "pico"`). It runs a cheaper model, but every delegation has fixed overhead: cold start, a model re-reading files you may already have, your time writing the spec, and your time checking the result. Expect at least a minute before anything comes back. Whenever you have nothing else to do meanwhile, the user waits through all of it.
+Default to working inline. Pico typically takes a minute or more to return, plus briefing and review. A capability match alone doesn't justify delegation.
 
-Default: do the work yourself. Delegate only when the payoff clearly beats that overhead.
+Delegate a well-defined task when either benefit clearly outweighs the overhead:
+- Parallelism: substantial independent work can run alongside yours.
+- Context savings: you need a summary, not a large volume of raw output.
 
-Delegate when ALL hold:
-1. The slice is substantial — roughly 10+ tool calls, or raw output far larger than the summary you need.
-2. You can write a complete spec for it in one prompt.
-3. You have other useful work to do while it runs, or its raw output would flood your context.
+Roughly 10+ tool calls, long builds, and high-volume research are indicators, not thresholds. Prefer inline work for short tasks or when you already have most of the relevant context.
 
-Do it inline:
-- Anything you expect to finish in a handful of tool calls, including short multi-step chains (search → read → edit).
-- Single lookups, single file reads, one-off commands, small edits and bug fixes.
-- Design/architecture decisions, ambiguous or cross-cutting changes, unwritten preferences.
-- Destructive or irreversible operations.
+Keep architecture decisions, ambiguous requirements, cross-cutting changes, and destructive or irreversible operations in the main session.
 
-Good fits: repo-wide recon ("map every caller of X"), independent implementation slices of a larger change, test authoring for a module, long test/build runs where you only need pass/fail plus failures, multi-source web research.
-
-Prompt contract: the sub-agent sees ONLY your prompt — no history, no AGENTS.md. Write delegations self-contained: goal, exact file paths, expected behavior, constraints, and a verification step when one exists (e.g. "npm test must pass").
-
-Report-to-disk: when delegating recon whose findings you will consume as reference material (not when the report itself is the user's deliverable), give pico a unique slug: "Report slug: <slug>." Parallel agents get distinct slugs.
-
-When you do delegate:
-- Decide early. If a slice qualifies, spawn it at the start instead of after doing half of it inline.
-- Background when you have your own work to continue; foreground when you would only wait for the result.
-- Batch parallel spawns into one turn; keep slices file-disjoint — overlapping edits collide.
-- Skim touched files before reporting edit results to the user.
-- If pico stops and reports missing information or out-of-scope work, resolve it in the main session instead of re-delegating the same task.
+When delegating:
+- Decide early. Delegate execution, not judgment; own the synthesis and final decisions.
+- Include relevant context and constraints. For research, specify the question, scope, and evidence needed. For implementation, specify expected behavior, edit boundaries, and acceptance checks.
+- Keep parallel edits file-disjoint.
+- For internal findings worth retaining, include "Report slug: <slug>." Use distinct slugs for parallel tasks.
+- If pico hits a decision or scope boundary, take over rather than sending the same unresolved task back.

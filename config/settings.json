@@ -2,9 +2,10 @@
   "lastChangelogVersion": "1.10.0",
   "theme": "dark-classic",
   "shellPath": "/opt/homebrew/bin/bash",
-  "defaultThinkingLevel": "medium",
+  "defaultThinkingLevel": "max",
   "modelThinkingLevels": {
-    "deepseek/deepseek-flash": "max"
+    "deepseek/deepseek-flash": "max",
+    "openai-codex/gpt-6.3-astra": "medium"
   },
   "defaultTools": [
     "read",
@@ -28,7 +29,6 @@
     "npm:pi-token-speed",
     "npm:pi-condense",
     "npm:pi-autoname",
-    "npm:@juicesharp/rpiv-ask-user-question",
     "npm:@narumitw/pi-btw",
     "git:github.com/lolipopshock/pi-clm",
     "npm:pi-quote-blocks"
@@ -75,7 +75,6 @@
     "summarizerIdleTimeoutMs": 45000,
     "summarizerMaxTimeoutMs": 100000,
     "protectedTools": [
-      "ask_user_question",
       "Agent",
       "get_subagent_result",
       "web_search",

@@ -184,7 +184,7 @@
 - **廉价档**：`deepseek/deepseek-flash`（用于 pico 子代理和会话命名，也预设为剪枝摘要模型。当前未启用剪枝）
 - **其他备选**：Claude Fable 5.2（akile）、`deepseek-v4-pro`
 
-只有 `deepseek/deepseek-flash` 单独设为 `max`，其余模型的默认思考档位为 `medium`。
+全局默认思考档位为 `max`，`modelThinkingLevels` 中另为 `openai-codex/gpt-6.3-astra` 单独设为 `medium`，`deepseek/deepseek-flash` 显式保留 `max`。
 
 `openai-codex/gpt-6-luna` 不在当前 <kbd>Ctrl</kbd>+<kbd>P</kbd> 清单中，但仍保留在 `pi-autoname.json` 的 `fallbackModels` 里。`enabledModels` 只约束启动挑选与循环切换，并非禁止调用清单外模型的权限边界。
 
